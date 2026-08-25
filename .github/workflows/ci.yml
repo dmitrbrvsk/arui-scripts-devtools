@@ -1,0 +1,35 @@
+name: CI
+
+on:
+    push:
+        branches: [master]
+    pull_request:
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+
+            - name: Установить зависимости
+              run: corepack enable && yarn install --immutable
+
+            - name: Линтеры
+              run: yarn lint
+
+            - name: Тесты
+              run: yarn test
+
+            # сборка заодно проверяет ассерты пакета: манифест, отсутствие сетевых вызовов,
+            # мост видимости по обе стороны и целостность архива для стора
+            - name: Сборка расширения
+              run: yarn pack:store
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: extension
+                  path: build/arui-devtools-*.zip
